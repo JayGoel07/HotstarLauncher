@@ -30,12 +30,17 @@ jobs:
       - name: Create a downloadable app archive
         run: |
           APP_PATH="$(
-            find "$HOME/Library/Developer/Xcode/DerivedData" \
-              -path '*/Build/Products/Debug-iphonesimulator/HotstarLauncher.app' \
+            find "$HOME/Library/Developer/Xcode/DerivedData" "$RUNNER_TEMP" \
+              -name 'HotstarLauncher.app' \
               -type d \
               -print -quit
           )"
-          test -n "$APP_PATH"
+          if [ -z "$APP_PATH" ]; then
+            echo "HotstarLauncher.app was not found."
+            find "$HOME/Library/Developer/Xcode/DerivedData" "$RUNNER_TEMP" \
+              -type d -print
+            exit 1
+          fi
           ditto -c -k --sequesterRsrc --keepParent \
             "$APP_PATH" \
             HotstarLauncher-simulator.zip
