@@ -17,7 +17,8 @@ experience.
 ## Build with GitHub Actions (Windows-friendly)
 
 You do not need Swift or Xcode on your Windows laptop. GitHub will use a hosted
-macOS computer called a runner.
+macOS computer called a runner. The workflow uses `macos-latest` so GitHub
+selects a currently supported macOS runner.
 
 1. Create a GitHub account if you do not already have one.
 2. Create a new repository on GitHub.
