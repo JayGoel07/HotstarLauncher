@@ -1,4 +1,4 @@
-name: Build iOS Simulator App
+name: Build iOS App for AltStore
 
 on:
   workflow_dispatch:
@@ -17,29 +17,32 @@ jobs:
       - name: Show the Xcode version
         run: xcodebuild -version
 
-      - name: Build the iOS app for the simulator
+      - name: Build an unsigned iPhone app
         run: |
           xcodebuild \
             -project HotstarLauncher.xcodeproj \
             -scheme HotstarLauncher \
             -configuration Debug \
-            -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath build \
+            -archivePath build/HotstarLauncher.xcarchive \
             CODE_SIGNING_ALLOWED=NO \
-            build
+            CODE_SIGNING_REQUIRED=NO \
+            archive
 
-      - name: Create a downloadable app archive
+      - name: Package the app as an unsigned IPA
         run: |
-          APP_PATH="build/Build/Products/Debug-iphonesimulator/HotstarLauncher.app"
+          APP_PATH="build/HotstarLauncher.xcarchive/Products/Applications/HotstarLauncher.app"
           test -d "$APP_PATH"
-          ditto -c -k --sequesterRsrc --keepParent \
-            "$APP_PATH" \
-            HotstarLauncher-simulator.zip
+          rm -rf Payload
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          ditto -c -k --sequesterRsrc Payload HotstarLauncher-unsigned.ipa
 
       - name: Upload the app
         uses: actions/upload-artifact@v4
         with:
-          name: HotstarLauncher-simulator
-          path: HotstarLauncher-simulator.zip
+          name: HotstarLauncher-unsigned
+          path: HotstarLauncher-unsigned.ipa
           if-no-files-found: error
