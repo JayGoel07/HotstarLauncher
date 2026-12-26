@@ -21,26 +21,18 @@ jobs:
         run: |
           xcodebuild \
             -project HotstarLauncher.xcodeproj \
-            -target HotstarLauncher \
+            -scheme HotstarLauncher \
             -configuration Debug \
             -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             build
 
       - name: Create a downloadable app archive
         run: |
-          APP_PATH="$(
-            find "$HOME/Library/Developer/Xcode/DerivedData" "$RUNNER_TEMP" \
-              -name 'HotstarLauncher.app' \
-              -type d \
-              -print -quit
-          )"
-          if [ -z "$APP_PATH" ]; then
-            echo "HotstarLauncher.app was not found."
-            find "$HOME/Library/Developer/Xcode/DerivedData" "$RUNNER_TEMP" \
-              -type d -print
-            exit 1
-          fi
+          APP_PATH="build/Build/Products/Debug-iphonesimulator/HotstarLauncher.app"
+          test -d "$APP_PATH"
           ditto -c -k --sequesterRsrc --keepParent \
             "$APP_PATH" \
             HotstarLauncher-simulator.zip
