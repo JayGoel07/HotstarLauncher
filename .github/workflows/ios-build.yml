@@ -1,0 +1,42 @@
+name: Build iOS Simulator App
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: macos-14
+
+    steps:
+      - name: Download the project
+        uses: actions/checkout@v4
+
+      - name: Show the Xcode version
+        run: xcodebuild -version
+
+      - name: Build the iOS app for the simulator
+        run: |
+          xcodebuild \
+            -project HotstarLauncher.xcodeproj \
+            -target HotstarLauncher \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Create a downloadable app archive
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent \
+            build/Build/Products/Debug-iphonesimulator/HotstarLauncher.app \
+            HotstarLauncher-simulator.zip
+
+      - name: Upload the app
+        uses: actions/upload-artifact@v4
+        with:
+          name: HotstarLauncher-simulator
+          path: HotstarLauncher-simulator.zip
+          if-no-files-found: error
